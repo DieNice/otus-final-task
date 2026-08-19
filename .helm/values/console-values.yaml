@@ -1,0 +1,8 @@
+config:
+  kafka:
+    brokers:
+      - my-kafka:9092
+
+service:
+  type: ClusterIP
+  port: 8080

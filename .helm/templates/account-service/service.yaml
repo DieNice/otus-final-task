@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{.Values.accountApp.name}}-service
+  labels:
+    app: {{.Values.accountApp.name}} 
+    environment: prod
+  annotations:
+    # Для gRPC важно сохранять заголовки
+    nginx.ingress.kubernetes.io/backend-protocol: "GRPC"
+spec:
+  type: ClusterIP
+  ports:
+    - name: grpc-api
+      protocol: TCP
+      port: 50052
+      targetPort: 50052
+  selector:
+    app: {{.Values.accountApp.name}} 
+    environment: prod 

@@ -1,0 +1,29 @@
+architecture: "standalone"  # или "replication" для HA
+
+auth:
+  username: "service"
+  password: "password"
+  database: "user_test_db"
+  postgresPassword: "password"
+  replicationPassword: "password"
+
+passwordUpdateJob:
+  enabled: false
+
+
+service:
+  type: ClusterIP
+  port: 5432
+
+primary:
+  initdb:
+    scripts:
+      init.sql: |   # <-- Расширение .sql обязательно!
+        CREATE DATABASE oms_db;
+        CREATE DATABASE account_db;
+        CREATE DATABASE auth_db;
+        CREATE DATABASE notification_db;
+        GRANT ALL PRIVILEGES ON DATABASE oms_db TO service;
+        GRANT ALL PRIVILEGES ON DATABASE account_db TO service;
+        GRANT ALL PRIVILEGES ON DATABASE auth_db TO service;
+        GRANT ALL PRIVILEGES ON DATABASE notification_db TO service;

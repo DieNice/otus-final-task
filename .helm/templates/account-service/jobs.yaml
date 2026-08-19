@@ -1,0 +1,21 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{.Values.accountApp.name}}-migration
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade
+    "helm.sh/hook-weight": "3"             # Будет первым среди pre-хуков
+    "helm.sh/hook-delete-policy": hook-succeeded
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: migrate
+        image: {{.Values.accountApp.repository}}:{{.Values.accountApp.tag}}
+        command: ["alembic", "upgrade", "head"]
+        envFrom:
+        - configMapRef:
+            name: {{.Values.accountApp.name}}-config
+        - secretRef:
+            name: {{.Values.accountApp.name}}-secret

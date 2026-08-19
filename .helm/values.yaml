@@ -1,0 +1,51 @@
+app:
+  name: auth
+
+otherApp:
+  name: other
+  repository: "docker.io/library/other-app"
+  tag: 0.0.1
+
+omsApp:
+  name: oms
+  repository: "docker.io/library/oms-app"
+  tag: 0.0.1
+  replicaCount: 1
+
+obsApp:
+  name: obs
+  repository: "docker.io/library/obs-app"
+  tag: 0.0.1
+  replicaCount: 1
+
+accountApp:
+  name: account
+  repository: "docker.io/library/account-app"
+  tag: 0.0.1
+  replicaCount: 1
+
+executionApp:
+  name: execution 
+  repository: "docker.io/library/execution-app"
+  tag: 0.0.1
+  replicaCount: 1
+
+notificationApp:
+  name: notification
+  repository: "docker.io/library/notification-app"
+  tag: 0.0.1
+  replicaCount: 1
+
+replicaCount: 2
+image:
+  repository: docker.io/library/auth-app
+  tag: 0.0.1
+ingress:
+  host: arch.homework
+db:
+  host: my-postgres-postgresql
+  name: mydb
+  port: 5432
+secret:
+  user: myuser
+  password: mypassword
