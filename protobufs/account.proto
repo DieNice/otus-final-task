@@ -1,0 +1,188 @@
+// proto/account.proto
+syntax = "proto3";
+
+package account.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+service AccountService {
+    // Резервирование средств
+    rpc ReserveFunds (ReserveRequest) returns (ReserveResponse);
+    
+    // Разблокировка средств
+    rpc ReleaseFunds (ReleaseRequest) returns (ReleaseResponse);
+    
+    // Финализация сделки (покупка/продажа)
+    rpc FinalizeTrade (FinalizeRequest) returns (FinalizeResponse);
+    
+    // Получение баланса пользователя
+    rpc GetBalance (BalanceRequest) returns (BalanceResponse);
+    
+    // Получение баланса по нескольким пользователям (для админа)
+    rpc GetBalancesBatch (BalancesBatchRequest) returns (BalancesBatchResponse);
+    
+    // Проверка здоровья сервиса
+    rpc HealthCheck (HealthRequest) returns (HealthResponse);
+
+    // Пополнение баланса (депозит)
+    rpc Deposit (DepositRequest) returns (DepositResponse);
+    
+    // Вывод средств (снятие)
+    rpc Withdraw (WithdrawRequest) returns (WithdrawResponse);
+    
+    // Получение истории транзакций
+    rpc GetTransactionHistory (TransactionHistoryRequest) returns (TransactionHistoryResponse);
+}
+
+// === РЕЗЕРВИРОВАНИЕ ===
+message ReserveRequest {
+    string user_id = 1;
+    double amount = 2;
+    string currency = 3;
+    string idempotency_key = 4;
+    string reference_id = 5;  // order_id
+}
+
+message ReserveResponse {
+    bool success = 1;
+    string message = 2;
+    double new_frozen = 3;
+    double new_available = 4;
+}
+
+// === РАЗБЛОКИРОВКА ===
+message ReleaseRequest {
+    string user_id = 1;
+    double amount = 2;
+    string currency = 3;
+    string reference_id = 4;  // order_id
+}
+
+message ReleaseResponse {
+    bool success = 1;
+    string message = 2;
+    double new_frozen = 3;
+    double new_available = 4;
+}
+
+// === ФИНАЛИЗАЦИЯ СДЕЛКИ ===
+message FinalizeRequest {
+    string buyer_id = 1;
+    string seller_id = 2;
+    string symbol = 3;
+    double price = 4;
+    double quantity = 5;
+    string trade_id = 6;
+}
+
+message FinalizeResponse {
+    bool success = 1;
+    string message = 2;
+    double buyer_new_balance = 3;
+    double seller_new_balance = 4;
+}
+
+// === БАЛАНС ===
+message BalanceRequest {
+    string user_id = 1;
+    optional string currency = 2;  // если не указан — все валюты
+}
+
+message BalanceResponse {
+    string user_id = 1;
+    repeated BalanceItem balances = 2;
+}
+
+message BalanceItem {
+    string currency = 1;
+    double available = 2;
+    double frozen = 3;
+    double total = 4;
+}
+
+// === БАЛАНСЫ ПО НЕСКОЛЬКИМ ПОЛЬЗОВАТЕЛЯМ ===
+message BalancesBatchRequest {
+    repeated string user_ids = 1;
+    optional string currency = 2;
+}
+
+message BalancesBatchResponse {
+    repeated BalanceResponse users = 1;
+}
+
+// === HEALTH ===
+message HealthRequest {
+    optional string service = 1;
+}
+
+message HealthResponse {
+    bool healthy = 1;
+    string status = 2;
+    string version = 3;
+    string timestamp = 4;
+}
+
+
+// === ДЕПОЗИТ ===
+message DepositRequest {
+    string user_id = 1;
+    double amount = 2;
+    string currency = 3;
+    string idempotency_key = 4;
+    string reference_id = 5;       // например, ID платежа
+    string description = 6;        // описание пополнения
+}
+
+message DepositResponse {
+    bool success = 1;
+    string message = 2;
+    double new_balance = 3;
+    string transaction_id = 4;
+}
+
+// === ВЫВОД СРЕДСТВ ===
+message WithdrawRequest {
+    string user_id = 1;
+    double amount = 2;
+    string currency = 3;
+    string idempotency_key = 4;
+    string reference_id = 5;
+    string description = 6;
+}
+
+message WithdrawResponse {
+    bool success = 1;
+    string message = 2;
+    double new_balance = 3;
+    string transaction_id = 4;
+}
+
+// === ИСТОРИЯ ТРАНЗАКЦИЙ ===
+message TransactionHistoryRequest {
+    string user_id = 1;
+    optional string currency = 2;
+    optional string transaction_type = 3;  // DEPOSIT, WITHDRAW, RESERVE, RELEASE, TRADE_BUY, TRADE_SELL
+    optional google.protobuf.Timestamp from_date = 4;
+    optional google.protobuf.Timestamp to_date = 5;
+    int32 limit = 6;
+    int32 offset = 7;
+}
+
+message TransactionHistoryResponse {
+    repeated TransactionItem transactions = 1;
+    int32 total = 2;
+    int32 limit = 3;
+    int32 offset = 4;
+}
+
+message TransactionItem {
+    string transaction_id = 1;
+    string transaction_type = 2;
+    double amount = 3;
+    string currency = 4;
+    string reference_id = 5;
+    string description = 6;
+    google.protobuf.Timestamp created_at = 7;
+    double balance_after = 8;
+}

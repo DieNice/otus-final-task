@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{.Values.accountApp.name}}-deployment
+  labels:
+    app: {{.Values.accountApp.name}}
+    environment: prod 
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: {{.Values.accountApp.name}}
+      environment: prod 
+  template:
+    metadata:
+      labels:
+        app: {{.Values.accountApp.name}}
+        environment: prod 
+    spec:
+      containers:
+      - name: dienice-{{.Values.accountApp.name}} 
+        image: {{ .Values.accountApp.repository }}:{{ .Values.accountApp.tag }} 
+        ports:
+        - name: grpc
+          containerPort: 50052
+        envFrom:
+        - configMapRef:
+            name: {{.Values.accountApp.name}}-config
+        - secretRef:
+            name: {{.Values.accountApp.name}}-secret
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        # livenessProbe:
+        #   httpGet:
+        #     path: /api/v1/health
+        #     port: 8080
+        #     scheme: HTTP
+        #   initialDelaySeconds: 30
+        #   periodSeconds: 10
+        #   timeoutSeconds: 5
+        #   successThreshold: 1
+        #   failureThreshold: 3

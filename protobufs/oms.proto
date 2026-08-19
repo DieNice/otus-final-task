@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package order.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+// ==================== SERVICE ====================
+service OrderService {
+    // Создание заявки
+    rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse);
+    
+    // Отмена заявки
+    rpc CancelOrder(CancelOrderRequest) returns (CancelOrderResponse);
+    
+    // Получение заявки по ID
+    rpc GetOrder(GetOrderRequest) returns (GetOrderResponse);
+    
+    // Получение списка заявок
+    rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+    
+    // Обновление статуса (для внутреннего использования Execution Service)
+    rpc UpdateOrderStatus(UpdateOrderStatusRequest) returns (google.protobuf.Empty);
+    
+    // Stream обновлений (Long Polling)
+    rpc SubscribeOrders(SubscribeOrdersRequest) returns (stream OrderEvent);
+}
+
+// ==================== REQUEST / RESPONSE ====================
+
+message CreateOrderRequest {
+    string user_id = 1;
+    string symbol = 2;
+    string side = 3;          // BUY / SELL
+    string order_type = 4;    // LIMIT / MARKET
+    double price = 5;
+    double quantity = 6;
+    string idempotency_key = 7;
+}
+
+message CreateOrderResponse {
+    string order_id = 1;
+    string user_id = 2;
+    string symbol = 3;
+    string side = 4;
+    string order_type = 5;
+    double price = 6;
+    double quantity = 7;
+    double filled_quantity = 8;
+    string status = 9;
+    google.protobuf.Timestamp created_at = 10;
+    google.protobuf.Timestamp updated_at = 11;
+}
+
+message CancelOrderRequest {
+    string user_id = 1;
+    string order_id = 2;
+}
+
+message CancelOrderResponse {
+    string order_id = 1;
+    string status = 2;
+    string message = 3;
+}
+
+message GetOrderRequest {
+    string user_id = 1;
+    string order_id = 2;
+}
+
+message GetOrderResponse {
+    string order_id = 1;
+    string user_id = 2;
+    string symbol = 3;
+    string side = 4;
+    string order_type = 5;
+    optional double price = 6;
+    double quantity = 7;
+    double filled_quantity = 8;
+    string status = 9;
+    google.protobuf.Timestamp created_at = 10;
+    google.protobuf.Timestamp updated_at = 11;
+}
+
+message ListOrdersRequest {
+    string user_id = 1;
+    optional string status = 2;
+    int32 limit = 3;
+    int32 offset = 4;
+}
+
+message ListOrdersResponse {
+    repeated GetOrderResponse items = 1;
+    int32 total = 2;
+    int32 limit = 3;
+    int32 offset = 4;
+}
+
+message UpdateOrderStatusRequest {
+    string order_id = 1;
+    string status = 2;
+    double filled_quantity = 3;
+}
+
+message SubscribeOrdersRequest {
+    string user_id = 1;
+    optional string last_order_id = 2;
+}
+
+message OrderEvent {
+    string event_type = 1;  // ORDER_CREATED, ORDER_UPDATED, ORDER_CANCELLED
+    GetOrderResponse order = 2;
+    google.protobuf.Timestamp timestamp = 3;
+}

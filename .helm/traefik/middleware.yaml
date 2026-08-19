@@ -1,0 +1,45 @@
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: auth-middleware
+  namespace: default
+spec:
+  forwardAuth:
+    address: http://auth-service.default.svc.cluster.local:80/auth/verify
+    authResponseHeaders:
+      - "X-User-ID"
+      - "X-Username"
+      - "X-Email"
+    authResponseHeadersRegex: ^X-Auth-.*
+    trustForwardHeader: true
+---
+# Middleware для gRPC заголовков (без grpcWeb поля)
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: grpc-headers
+  namespace: default
+spec:
+  headers:
+    customRequestHeaders:
+      Content-Type: "application/grpc"
+    customResponseHeaders:
+      Access-Control-Allow-Origin: "*"
+      Access-Control-Allow-Methods: "POST, OPTIONS"
+      Access-Control-Allow-Headers: "Content-Type, Authorization"
+
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: jwt-hs256-auth
+  namespace: default
+spec:
+  plugin:
+    jwt:
+      Alg: "HS256"
+      Keys:
+        - "super-secret-key"
+      Required: true
+      PayloadFields:
+        - exp

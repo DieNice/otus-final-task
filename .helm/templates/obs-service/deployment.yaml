@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{.Values.obsApp.name}}-deployment
+  labels:
+    app: {{.Values.obsApp.name}}
+    environment: prod 
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: {{.Values.obsApp.name}}
+      environment: prod 
+  template:
+    metadata:
+      labels:
+        app: {{.Values.obsApp.name}}
+        environment: prod 
+    spec:
+      containers:
+      - name: dienice-{{.Values.obsApp.name}} 
+        image: {{ .Values.obsApp.repository }}:{{ .Values.obsApp.tag }} 
+        envFrom:
+        - configMapRef:
+            name: {{.Values.obsApp.name}}-config
+        - secretRef:
+            name: {{.Values.obsApp.name}}-secret
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        # livenessProbe:
+        #   httpGet:
+        #     path: /api/v1/health
+        #     port: 8080
+        #     scheme: HTTP
+        #   initialDelaySeconds: 30
+        #   periodSeconds: 10
+        #   timeoutSeconds: 5
+        #   successThreshold: 1
+        #   failureThreshold: 3

@@ -1,0 +1,12 @@
+apiVersion: v2
+name: final-task 
+version: 0.0.1 
+description: Exchange trading using a microservice architecture 
+keywords:
+  - lection-23
+sources:
+  - https://github.com/DieNice/otus-final-task 
+maintainers:
+  - name: DieNice 
+    email: DailyPlanning@bk.ru 
+appVersion: 0.0.3 

@@ -1,0 +1,38 @@
+[project]
+name = "notification-service"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "DieNice",email = "DailyPlanning@bk.ru"}
+]
+readme = "README.md"
+requires-python = ">=3.12,<4.0"
+dependencies = [
+    "uvicorn (>=0.51.0,<0.52.0)",
+    "sqlalchemy (>=2.0.51,<3.0.0)",
+    "asyncpg (>=0.31.0,<0.32.0)",
+    "python-jose (>=3.5.0,<4.0.0)",
+    "passlib[bcrypt] (>=1.7.4,<2.0.0)",
+    "pydantic[email] (>=2.13.4,<3.0.0)",
+    "python-multipart (>=0.0.32,<0.0.33)",
+    "loguru (>=0.7.3,<0.8.0)",
+    "pydantic-settings (>=2.14.2,<3.0.0)",
+    "alembic (>=1.18.5,<2.0.0)",
+    "psycopg2-binary (>=2.9.12,<3.0.0)",
+    "faststream[kafka] (>=0.7.3,<0.8.0)",
+    "fastapi (>=0.141.1,<0.142.0)",
+    "graypy (>=2.1.0,<3.0.0)"
+]
+
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.group.dev.dependencies]
+ty = "^0.0.72"
+ruff = "^0.16.3"
+pytest = "^9.1.1"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
