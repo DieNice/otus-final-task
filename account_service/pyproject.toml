@@ -1,0 +1,40 @@
+[project]
+name = "account-service"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "DieNice",email = "DailyPlanning@bk.ru"}
+]
+readme = "README.md"
+requires-python = ">=3.12,<4.0"
+dependencies = [
+    "sqlalchemy (>=2.0.51,<3.0.0)",
+    "asyncpg (>=0.31.0,<0.32.0)",
+    "python-jose (>=3.5.0,<4.0.0)",
+    "passlib[bcrypt] (>=1.7.4,<2.0.0)",
+    "pydantic[email] (>=2.13.4,<3.0.0)",
+    "python-multipart (>=0.0.32,<0.0.33)",
+    "loguru (>=0.7.3,<0.8.0)",
+    "pydantic-settings (>=2.14.2,<3.0.0)",
+    "alembic (>=1.18.5,<2.0.0)",
+    "psycopg2-binary (>=2.9.12,<3.0.0)",
+    "grpcio (>=1.83.0,<2.0.0)",
+    "grpcio-tools (>=1.83.0,<2.0.0)",
+    "types-grpcio (>=1.83.0.20260730,<2.0.0.0)",
+    "grpcio-health-checking (>=1.83.0,<2.0.0)",
+    "prometheus-client (>=0.26.0,<0.27.0)",
+    "jwt (>=1.4.0,<2.0.0)",
+    "redis (>=8.1.0,<9.0.0)"
+]
+
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.group.dev.dependencies]
+ty = "^0.0.72"
+ruff = "^0.16.3"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
